@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocEdit Pro</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" href="style.css?v=3.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="bg-blur"></div>
+        
+        <header>
+            <div class="logo-area">
+                <div class="icon-box">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <h1>DocEdit Pro <span>v3.0</span></h1>
+            </div>
+            <div class="status-badge" id="app-status">准备就绪</div>
+        </header>
+
+        <main>
+            <div class="grid-layout">
+                <!-- 左侧配置区 -->
+                <section class="config-panel glass-card">
+                    <h2>Word 文档</h2>
+                    <div id="doc-paths-container">
+                        <div class="path-row" data-index="0">
+                            <div class="field-with-btn">
+                                <input type="text" class="doc-path-input" placeholder="请选择 .docx 文件" readonly>
+                                <button class="icon-btn" onclick="selectDocFile(this)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M13 2v7h7"></path></svg>
+                                </button>
+                                <button class="icon-btn add-btn" onclick="addDocPath()">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="mt-20">图片目录</h2>
+                    <div id="img-dirs-container">
+                        <div class="path-row" data-index="0">
+                            <div class="field-with-btn">
+                                <input type="text" class="img-dir-input" placeholder="请选择图片文件夹" readonly>
+                                <button class="icon-btn" onclick="selectImgFolder(this)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                </button>
+                                <button class="icon-btn add-btn" onclick="addImgDir()">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="mt-20">输出目录</h2>
+                    <div id="output-dir-container">
+                        <div class="path-row">
+                            <div class="field-with-btn">
+                                <input type="text" id="output-dir-input" class="output-dir-input" placeholder="留空则输出到原文件目录" readonly>
+                                <button class="icon-btn" onclick="selectOutputDir()">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                </button>
+                                <button class="icon-btn remove-btn" onclick="clearOutputDir()" style="display: none;" id="clear-output-btn">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="mt-20">高级选项</h2>
+                    <div class="options-grid">
+                        <div class="input-group">
+                            <label>对齐方式</label>
+                            <select id="alignment" onchange="saveSettings()">
+                                <option value="左对齐" selected>左对齐</option>
+                                <option value="居中">居中</option>
+                                <option value="右对齐">右对齐</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>缩放比例</label>
+                            <input type="number" id="scale-ratio" value="1" step="0.1" min="0" max="1" oninput="saveSettings()">
+                        </div>
+                        <div class="input-group rename-group">
+                            <label>重命名格式</label>
+                            <div class="rename-inputs">
+                                <input type="text" id="rename-prefix" placeholder="前缀" value="" oninput="saveSettings()">
+                                <span class="rename-filename"><filename></span>
+                                <input type="text" id="rename-suffix" placeholder="后缀" value="_output" oninput="saveSettings()">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 右侧预览/交互区 -->
+                <section class="preview-panel glass-card">
+                    <div class="panel-header">
+                        <h2>图片匹配列表</h2>
+                        <span class="count-tag" id="match-count">已匹配成功 0 张图片</span>
+                    </div>
+                    
+                    <div class="match-list-container">
+                        <div id="match-list-placeholder" class="placeholder">
+                            <div class="empty-icon">📂</div>
+                            <p>请选择文件以开始扫描</p>
+                        </div>
+                        <div id="match-list" class="match-list"></div>
+                    </div>
+
+                    <div class="action-bar">
+                        <div class="progress-container" id="main-progress" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <span id="progress-text">处理中...</span>
+                        </div>
+                        <div class="btn-row">
+                            <button id="btn-start" class="primary-btn" onclick="startProcessing()">
+                                🚀 开始处理
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="result-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>处理结果</h3>
+                <button class="modal-close" onclick="closeResultModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-result-summary" class="modal-summary"></div>
+                <div id="modal-result-list" class="modal-result-list"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=3.0"></script>
+</body>
+</html>
